@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Clinic Appointment and Diagnostics — ER Diagram</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #1a1a1a;
+    background: #fff;
+    padding: 40px 24px;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin-bottom: 24px;
+    color: #111;
+  }
+
+  .erd-wrapper {
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 24px 16px;
+    overflow-x: auto;
+    background: #fafafa;
+  }
+  #erd svg { width: 100%; height: auto; }
+
+  .legend-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+    position: relative;
+  }
+  .legend-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid #ccc;
+    background: white;
+    color: #555;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .legend-btn:hover { background: #f0f0f0; }
+  .legend-btn .tooltip {
+    display: none;
+    position: absolute;
+    right: 34px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #333;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 400;
+    white-space: nowrap;
+    padding: 4px 10px;
+    border-radius: 4px;
+    pointer-events: none;
+  }
+  .legend-btn:hover .tooltip { display: block; }
+
+  dialog {
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 28px 32px;
+    max-width: 480px;
+    width: 90%;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  }
+  dialog::backdrop { background: rgba(0,0,0,0.35); }
+  dialog h2 { font-size: 1rem; font-weight: 600; margin-bottom: 16px; color: #111; }
+  .close-btn {
+    float: right;
+    background: none;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    color: #888;
+    line-height: 1;
+    margin-top: -2px;
+  }
+  .legend-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 4px; }
+  .legend-table th {
+    text-align: left;
+    padding: 6px 10px;
+    background: #f5f5f5;
+    border-bottom: 1px solid #e0e0e0;
+    font-weight: 600;
+    color: #333;
+  }
+  .legend-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid #f0f0f0;
+    vertical-align: top;
+    color: #444;
+  }
+  .legend-table tr:last-child td { border-bottom: none; }
+  .mono { font-family: monospace; font-size: 12px; background: #f0f0f0; padding: 1px 5px; border-radius: 3px; }
+
+  .divider { height: 1px; background: #e8e8e8; margin: 52px 0; }
+
+  .entity-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 28px;
+  }
+  .entity-card { border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; }
+  .entity-card-head {
+    padding: 11px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .entity-card-name { font-size: 0.9rem; font-weight: 700; }
+  .entity-card-type {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 100px;
+    border: 1px solid currentColor;
+    opacity: 0.7;
+  }
+  .entity-card-body { padding: 14px 16px; background: white; }
+  .entity-card-desc { font-size: 0.875rem; color: #555; margin-bottom: 12px; line-height: 1.55; }
+  .attr-list { list-style: none; }
+  .attr-list li {
+    font-family: monospace;
+    font-size: 0.8rem;
+    color: #666;
+    padding: 3px 0;
+    border-bottom: 1px dashed #eee;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .attr-list li:last-child { border-bottom: none; }
+  .badge-pk { font-size: 8px; padding: 1px 5px; border-radius: 3px; background: #2563a8; color: white; font-weight: 600; flex-shrink: 0; }
+  .badge-fk { font-size: 8px; padding: 1px 5px; border-radius: 3px; background: #2a7c6b; color: white; font-weight: 600; flex-shrink: 0; }
+
+  .head-blue   { background: #e8f0fb; color: #1a3f6e; }
+  .head-teal   { background: #d0ede8; color: #1a5c4f; }
+  .head-purple { background: #e8e4f5; color: #3d2f6e; }
+  .head-amber  { background: #fef3d0; color: #6b4400; }
+  .head-green  { background: #e4f2db; color: #2a5018; }
+  .head-muted  { background: #f0f0f0; color: #444; }
+  .head-coral  { background: #fdecea; color: #7a2a1e; }
+
+  .qa-list { margin-top: 28px; }
+  .qa-item {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 16px;
+    padding: 20px 0;
+    border-bottom: 1px solid #eee;
+  }
+  .qa-item:last-child { border-bottom: none; }
+  .qa-num { font-size: 1.1rem; font-weight: 700; color: #ccc; padding-top: 2px; }
+  .qa-q { font-weight: 600; color: #111; margin-bottom: 6px; font-size: 0.97rem; }
+  .qa-a { font-size: 0.93rem; color: #444; line-height: 1.7; }
+
+  h2.section-title { font-size: 1.1rem; font-weight: 600; color: #111; }
+</style>
+</head>
+<body>
+
+<h1>Clinic Appointment and Diagnostics — ER Diagram</h1>
+
+<div class="erd-wrapper">
+  <div id="erd"></div>
+</div>
+
+<div class="legend-row">
+  <button class="legend-btn" onclick="document.getElementById('legend-dialog').showModal()">
+    ?
+    <span class="tooltip">Diagram legend</span>
+  </button>
+</div>
+
+<dialog id="legend-dialog">
+  <button class="close-btn" onclick="document.getElementById('legend-dialog').close()">&#x2715;</button>
+  <h2>Diagram Legend</h2>
+  <table class="legend-table">
+    <thead>
+      <tr><th>Symbol / Term</th><th>Meaning</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><span class="mono">PK</span></td><td>Primary Key — unique ID for each row in this table</td></tr>
+      <tr><td><span class="mono">FK</span></td><td>Foreign Key — references the PK of another table</td></tr>
+      <tr><td><span class="mono">||--||</span></td><td>Exactly one to exactly one</td></tr>
+      <tr><td><span class="mono">||--o{</span></td><td>One to zero or many</td></tr>
+      <tr><td><span class="mono">||--|{</span></td><td>One to one or many (at least one required)</td></tr>
+      <tr><td><span class="mono">||--o|</span></td><td>One to zero or one (optional)</td></tr>
+      <tr><td>Rectangle</td><td>Entity — becomes a table in the database</td></tr>
+      <tr><td>Junction table</td><td>Resolves a many-to-many relationship (e.g. PRESCRIBED_TEST)</td></tr>
+    </tbody>
+  </table>
+</dialog>
+
+<div class="divider"></div>
+
+<h2 class="section-title">What Each Table Does</h2>
+
+<div class="entity-grid">
+
+  <div class="entity-card">
+    <div class="entity-card-head head-blue">
+      <span class="entity-card-name">Patient</span>
+      <span class="entity-card-type">Core</span>
+    </div>
+    <div class="entity-card-body">
+      <p class="entity-card-desc">Stores everyone registered at the clinic. A patient can have many appointments over time — each visit is a separate appointment record.</p>
+      <ul class="attr-list">
+        <li><span class="badge-pk">PK</span> patient_id</li>
+        <li>full_name</li>
+        <li>phone</li>
+        <li>email</li>
+        <li>date_of_birth</li>
+        <li>gender</li>
+        <li>address</li>
+        <li>registered_at</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="entity-card">
+    <div class="entity-card-head head-blue">
+      <span class="entity-card-name">Doctor</span>
+      <span class="entity-card-type">Core</span>
+    </div>
+    <div class="entity-card-body">
+      <p class="entity-card-desc">Stores all doctors at the clinic. Each doctor belongs to a department. A doctor can attend many appointments and see many patients.</p>
+      <ul class="attr-list">
+        <li><span class="badge-pk">PK</span> doctor_id</li>
+        <li><span class="badge-fk">FK</span> department_id</li>
+        <li>full_name</li>
+        <li>phone</li>
+        <li>email</li>
+        <li>qualification</li>
+        <li>joined_at</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="entity-card">
+    <div class="entity-card-head head-muted">
+      <span class="entity-card-name">Department</span>
+      <span class="entity-card-type">Reference</span>
+    </div>
+    <div class="entity-card-body">
+      <p class="entity-card-desc">Represents a clinic specialty or unit (e.g. Cardiology, General Medicine). Kept as a separate entity so multiple doctors can belong to the same department.</p>
+      <ul class="attr-list">
+        <li><span class="badge-pk">PK</span> department_id</li>
+        <li>name</li>
+        <li>description</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="entity-card">
+    <div class="entity-card-head head-teal">
+      <span class="entity-card-name">Appointment</span>
+      <span class="entity-card-type">Transaction</span>
+    </div>
+    <div class="entity-card-body">
+      <p class="entity-card-desc">A booking event — the patient scheduling a time to see a doctor. Not every appointment results in a consultation (patient may cancel or not show up). Status tracks: scheduled, completed, cancelled, no-show.</p>
+      <ul class="attr-list">
+        <li><span class="badge-pk">PK</span> appointment_id</li>
+        <li><span class="badge-fk">FK</span> patient_id</li>
+        <li><span class="badge-fk">FK</span> doctor_id</li>
+        <li>scheduled_at</li>
+        <li>status</li>
+        <li>notes</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="entity-card">
+    <div class="entity-card-head head-teal">
+      <span class="entity-card-name">Consultation</span>
+      <span class="entity-card-type">Transaction</span>
+    </div>
+    <div class="entity-card-body">
+      <p class="entity-card-desc">Created only when the patient actually sees the doctor. Linked one-to-one with the appointment it came from. Stores the clinical outcome — symptoms, diagnosis, and prescription notes.</p>
+      <ul class="attr-list">
+        <li><span class="badge-pk">PK</span> consultation_id</li>
+        <li><span class="badge-fk">FK</span> appointment_id</li>
+        <li>consulted_at</li>
+        <li>symptoms</li>
+        <li>diagnosis</li>
+        <li>prescription</li>
+        <li>doctor_notes</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="entity-card">
+    <div class="entity-card-head head-muted">
+      <span class="entity-card-name">Diagnostic_Test</span>
+      <span class="entity-card-type">Reference</span>
+    </div>
+    <div class="entity-card-body">
+      <p class="entity-card-desc">A catalog of all test types the clinic offers — blood tests, X-rays, ECGs, etc. This is a reference table; the actual prescriptions happen in Prescribed_Test.</p>
+      <ul class="attr-list">
+        <li><span class="badge-pk">PK</span> test_id</li>
+        <li>test_name</li>
+        <li>description</li>
+        <li>price</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="entity-card">
+    <div class="entity-card-head head-purple">
+      <span class="entity-card-name">Prescribed_Test</span>
+      <span class="entity-card-type">Junction</span>
+    </div>
+    <div class="entity-card-body">
+      <p class="entity-card-desc">Bridge table linking Consultations to Diagnostic Tests. One consultation can prescribe many tests; one test type can appear across many consultations. Stores urgency and specific notes per prescription.</p>
+      <ul class="attr-list">
+        <li><span class="badge-pk">PK</span> prescribed_test_id</li>
+        <li><span class="badge-fk">FK</span> consultation_id</li>
+        <li><span class="badge-fk">FK</span> test_id</li>
+        <li>urgency</li>
+        <li>notes</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="entity-card">
+    <div class="entity-card-head head-green">
+      <span class="entity-card-name">Test_Report</span>
+      <span class="entity-card-type">Output</span>
+    </div>
+    <div class="entity-card-body">
+      <p class="entity-card-desc">The result generated after a prescribed test is conducted. Linked to the specific prescription, not the patient directly — this preserves full traceability back to the consultation and doctor. May not exist yet if results are pending.</p>
+      <ul class="attr-list">
+        <li><span class="badge-pk">PK</span> report_id</li>
+        <li><span class="badge-fk">FK</span> prescribed_test_id</li>
+        <li>result</li>
+        <li>result_summary</li>
+        <li>file_url</li>
+        <li>reported_at</li>
+        <li>reported_by</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="entity-card">
+    <div class="entity-card-head head-amber">
+      <span class="entity-card-name">Payment</span>
+      <span class="entity-card-type">Financial</span>
+    </div>
+    <div class="entity-card-body">
+      <p class="entity-card-desc">Tracks payment tied to an appointment. The <em>payment_for</em> field distinguishes between consultation fees and diagnostic test fees within the same visit. Status tracks: pending, paid, failed.</p>
+      <ul class="attr-list">
+        <li><span class="badge-pk">PK</span> payment_id</li>
+        <li><span class="badge-fk">FK</span> appointment_id</li>
+        <li>amount</li>
+        <li>payment_method</li>
+        <li>payment_status</li>
+        <li>payment_for</li>
+        <li>paid_at</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<div class="divider"></div>
+
+<h2 class="section-title">How This Diagram Answers the Real Questions</h2>
+
+<div class="qa-list">
+
+  <div class="qa-item">
+    <div class="qa-num">1</div>
+    <div>
+      <p class="qa-q">Who are the doctors and what are their specialties?</p>
+      <p class="qa-a">The <span class="mono">DOCTOR</span> table stores each doctor's name, qualifications, and contact. Specialty is represented by <span class="mono">department_id FK</span> which links to the <span class="mono">DEPARTMENT</span> table — kept separate so multiple doctors can share the same department and department details (name, description) don't repeat across every doctor row.</p>
+    </div>
+  </div>
+
+  <div class="qa-item">
+    <div class="qa-num">2</div>
+    <div>
+      <p class="qa-q">Which patient booked which appointment?</p>
+      <p class="qa-a"><span class="mono">APPOINTMENT.patient_id</span> is a foreign key to <span class="mono">PATIENT</span>. Joining these two tables on that field gives you the patient's full details for any appointment. Similarly, <span class="mono">APPOINTMENT.doctor_id</span> links to <span class="mono">DOCTOR</span> so you know which doctor the appointment was with.</p>
+    </div>
+  </div>
+
+  <div class="qa-item">
+    <div class="qa-num">3</div>
+    <div>
+      <p class="qa-q">What was the appointment status?</p>
+      <p class="qa-a"><span class="mono">APPOINTMENT.status</span> tracks this directly — values like <em>scheduled</em>, <em>completed</em>, <em>cancelled</em>, or <em>no-show</em>. This field tells you at a glance whether the patient showed up, without needing to check if a consultation record exists.</p>
+    </div>
+  </div>
+
+  <div class="qa-item">
+    <div class="qa-num">4</div>
+    <div>
+      <p class="qa-q">Did the appointment result in a consultation?</p>
+      <p class="qa-a"><span class="mono">APPOINTMENT</span> and <span class="mono">CONSULTATION</span> are separate entities linked by <span class="mono">CONSULTATION.appointment_id FK</span>. The relationship is <span class="mono">||--o|</span> — one appointment results in zero or one consultation. If no consultation row exists for an appointment, the visit did not happen. This separation is intentional: a booking is not the same as a visit.</p>
+    </div>
+  </div>
+
+  <div class="qa-item">
+    <div class="qa-num">5</div>
+    <div>
+      <p class="qa-q">Were any diagnostic tests prescribed?</p>
+      <p class="qa-a">The <span class="mono">PRESCRIBED_TEST</span> junction table answers this. Each row links a <span class="mono">consultation_id</span> to a <span class="mono">test_id</span>. Filter by consultation ID to get all tests prescribed in that visit. If no rows exist for a consultation, no tests were prescribed.</p>
+    </div>
+  </div>
+
+  <div class="qa-item">
+    <div class="qa-num">6</div>
+    <div>
+      <p class="qa-q">What reports were generated?</p>
+      <p class="qa-a"><span class="mono">TEST_REPORT</span> is linked to <span class="mono">PRESCRIBED_TEST</span> via <span class="mono">prescribed_test_id FK</span>. This means a report traces back to: which test was prescribed → which consultation prescribed it → which appointment that came from → which patient and doctor. The <span class="mono">||--o|</span> cardinality means a prescription may not have a report yet — results pending.</p>
+    </div>
+  </div>
+
+  <div class="qa-item">
+    <div class="qa-num">7</div>
+    <div>
+      <p class="qa-q">Can one patient have many visits?</p>
+      <p class="qa-a">Yes. The relationship between <span class="mono">PATIENT</span> and <span class="mono">APPOINTMENT</span> is one-to-many (<span class="mono">||--o{</span>). One patient row can link to many appointment rows over time, each with its own date, doctor, status, and consultation outcome.</p>
+    </div>
+  </div>
+
+  <div class="qa-item">
+    <div class="qa-num">8</div>
+    <div>
+      <p class="qa-q">Can one doctor attend many patients?</p>
+      <p class="qa-a">Yes. <span class="mono">DOCTOR</span> to <span class="mono">APPOINTMENT</span> is also one-to-many (<span class="mono">||--o{</span>). One doctor can have many appointment rows, each belonging to a different patient. Joining appointments with patients gives the doctor's full patient history.</p>
+    </div>
+  </div>
+
+  <div class="qa-item">
+    <div class="qa-num">9</div>
+    <div>
+      <p class="qa-q">Can one consultation lead to multiple tests?</p>
+      <p class="qa-a">Yes — this is the many-to-many relationship between <span class="mono">CONSULTATION</span> and <span class="mono">DIAGNOSTIC_TEST</span>, resolved by <span class="mono">PRESCRIBED_TEST</span>. One consultation can produce many PRESCRIBED_TEST rows; one test type can appear across many consultations. The junction table also stores urgency and notes specific to each prescription — not on the test catalog itself.</p>
+    </div>
+  </div>
+
+  <div class="qa-item">
+    <div class="qa-num">10</div>
+    <div>
+      <p class="qa-q">How should payments be connected to visits or appointments?</p>
+      <p class="qa-a">
+        Payment is linked to <span class="mono">APPOINTMENT</span> rather than to consultation. This is deliberate — in a real clinic, a fee may be charged at booking time, regardless of whether a consultation happens. The <span class="mono">payment_for</span> field on <span class="mono">PAYMENT</span> distinguishes what was charged (consultation fee, test fee, etc.) within the same appointment visit. Multiple payment rows can exist per appointment (<span class="mono">||--o{</span>), covering different charges.
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+mermaid.initialize({
+  startOnLoad: false,
+  theme: 'base',
+  fontFamily: 'system-ui, sans-serif',
+  themeVariables: {
+    darkMode: false,
+    fontSize: '13px',
+    lineColor: '#888',
+    textColor: '#222',
+    primaryColor: '#e8f0fb',
+    primaryTextColor: '#1a3f6e',
+    primaryBorderColor: '#2563a8',
+    secondaryColor: '#d0ede8',
+    secondaryTextColor: '#1a5c4f',
+    secondaryBorderColor: '#2a7c6b',
+    tertiaryColor: '#f5f5f5',
+    tertiaryTextColor: '#444',
+    tertiaryBorderColor: '#ccc',
+  },
+});
+
+mermaid.render('erd-svg', `erDiagram
+  PATIENT {
+    int patient_id PK
+    string full_name
+    string phone
+    string email
+    date date_of_birth
+    string gender
+    string address
+    timestamp registered_at
+  }
+  DOCTOR {
+    int doctor_id PK
+    int department_id FK
+    string full_name
+    string phone
+    string email
+    string qualification
+    timestamp joined_at
+  }
+  DEPARTMENT {
+    int department_id PK
+    string name
+    string description
+  }
+  APPOINTMENT {
+    int appointment_id PK
+    int patient_id FK
+    int doctor_id FK
+    timestamp scheduled_at
+    string status
+    string notes
+  }
+  CONSULTATION {
+    int consultation_id PK
+    int appointment_id FK
+    timestamp consulted_at
+    string symptoms
+    string diagnosis
+    string prescription
+    string doctor_notes
+  }
+  DIAGNOSTIC_TEST {
+    int test_id PK
+    string test_name
+    string description
+    decimal price
+  }
+  PRESCRIBED_TEST {
+    int prescribed_test_id PK
+    int consultation_id FK
+    int test_id FK
+    string urgency
+    string notes
+  }
+  TEST_REPORT {
+    int report_id PK
+    int prescribed_test_id FK
+    string result
+    string result_summary
+    string file_url
+    timestamp reported_at
+    string reported_by
+  }
+  PAYMENT {
+    int payment_id PK
+    int appointment_id FK
+    decimal amount
+    string payment_method
+    string payment_status
+    string payment_for
+    timestamp paid_at
+  }
+
+  PATIENT ||--o{ APPOINTMENT : books
+  DOCTOR ||--o{ APPOINTMENT : attends
+  DEPARTMENT ||--o{ DOCTOR : has
+  APPOINTMENT ||--o| CONSULTATION : results_in
+  CONSULTATION ||--o{ PRESCRIBED_TEST : prescribes
+  DIAGNOSTIC_TEST ||--o{ PRESCRIBED_TEST : used_in
+  PRESCRIBED_TEST ||--o| TEST_REPORT : generates
+  APPOINTMENT ||--o{ PAYMENT : billed_via
+`).then(({ svg }) => {
+  document.getElementById('erd').innerHTML = svg;
+});
+</script>
+</body>
+</html>
